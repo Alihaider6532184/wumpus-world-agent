@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Wumpus World Pathfinding Agent — A Knowledge-Based AI agent using Propositional Logic and Resolution Refutation to navigate a hazardous grid world." />
+  <title>Wumpus World — Knowledge-Based Pathfinding Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏹</text></svg>">
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header id="app-header">
+      <div class="header-content">
+        <div class="logo-group">
+          <span class="logo-icon">🏹</span>
+          <div>
+            <h1>Wumpus World</h1>
+            <p class="subtitle">Knowledge-Based Pathfinding Agent</p>
+          </div>
+        </div>
+        <div class="header-badges">
+          <span class="badge badge-logic">Propositional Logic</span>
+          <span class="badge badge-resolution">Resolution Refutation</span>
+          <span class="badge badge-cnf">CNF Solver</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <main id="main-content">
+      <!-- Left Panel: Controls & Metrics -->
+      <aside id="control-panel">
+        <!-- Configuration + Controls Card -->
+        <section class="card" id="config-card">
+          <div class="card-header">
+            <span class="card-icon">⚙️</span>
+            <h2>Configuration</h2>
+          </div>
+          <div class="card-body">
+            <div class="input-row">
+              <div class="input-group">
+                <label for="grid-rows">Rows</label>
+                <input type="number" id="grid-rows" min="4" max="12" value="5" />
+              </div>
+              <div class="input-group">
+                <label for="grid-cols">Cols</label>
+                <input type="number" id="grid-cols" min="4" max="12" value="5" />
+              </div>
+              <div class="input-group">
+                <label for="pit-count">Pits</label>
+                <input type="number" id="pit-count" min="1" max="8" value="3" />
+              </div>
+            </div>
+            <div class="button-row">
+              <button id="btn-generate" class="btn btn-primary">
+                <span>🎲</span> Generate World
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Agent Controls Card -->
+        <section class="card" id="agent-card">
+          <div class="card-header">
+            <span class="card-icon">🤖</span>
+            <h2>Agent Controls</h2>
+          </div>
+          <div class="card-body">
+            <div class="input-group">
+              <label for="speed-slider">Speed: <span id="speed-label" class="speed-label-inline">600ms</span></label>
+              <input type="range" id="speed-slider" min="100" max="2000" value="600" step="100" />
+            </div>
+            <div class="button-row">
+              <button id="btn-step" class="btn btn-accent" disabled>
+                <span>⏭️</span> Step
+              </button>
+              <button id="btn-auto" class="btn btn-success" disabled>
+                <span>▶️</span> Auto-Run
+              </button>
+            </div>
+            <div class="button-row">
+              <button id="btn-pause" class="btn btn-warning" disabled>
+                <span>⏸️</span> Pause
+              </button>
+              <button id="btn-reset" class="btn btn-danger" disabled>
+                <span>🔄</span> Reset
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Metrics Card -->
+        <section class="card" id="metrics-card">
+          <div class="card-header">
+            <span class="card-icon">📊</span>
+            <h2>Real-Time Metrics</h2>
+          </div>
+          <div class="card-body">
+            <div class="metric-grid">
+              <div class="metric-item" id="metric-steps">
+                <span class="metric-value">0</span>
+                <span class="metric-label">Agent Steps</span>
+              </div>
+              <div class="metric-item" id="metric-inferences">
+                <span class="metric-value">0</span>
+                <span class="metric-label">Inference Steps</span>
+              </div>
+              <div class="metric-item" id="metric-safe">
+                <span class="metric-value">0</span>
+                <span class="metric-label">Safe Cells Found</span>
+              </div>
+              <div class="metric-item" id="metric-kb-size">
+                <span class="metric-value">0</span>
+                <span class="metric-label">KB Clauses</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Percepts Card -->
+        <section class="card" id="percepts-card">
+          <div class="card-header">
+            <span class="card-icon">👁️</span>
+            <h2>Current Percepts</h2>
+          </div>
+          <div class="card-body">
+            <div id="percept-display" class="percept-display">
+              <p class="empty-percept">Generate a world to begin</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Legend Card -->
+        <section class="card" id="legend-card">
+          <div class="card-header">
+            <span class="card-icon">🗺️</span>
+            <h2>Legend</h2>
+          </div>
+          <div class="card-body">
+            <div class="legend-grid">
+              <div class="legend-item"><span class="legend-color legend-agent"></span> Agent</div>
+              <div class="legend-item"><span class="legend-color legend-safe"></span> Safe (Visited)</div>
+              <div class="legend-item"><span class="legend-color legend-frontier"></span> Frontier (Inferred Safe)</div>
+              <div class="legend-item"><span class="legend-color legend-unknown"></span> Unknown</div>
+              <div class="legend-item"><span class="legend-color legend-danger"></span> Confirmed Danger</div>
+              <div class="legend-item"><span class="legend-color legend-dead"></span> Dead (Agent Killed)</div>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Center: Grid -->
+      <section id="grid-container">
+        <div id="grid-wrapper">
+          <div id="grid-placeholder">
+            <div class="placeholder-content">
+              <span class="placeholder-icon">🏹</span>
+              <h3>Wumpus World Agent</h3>
+              <p>Configure the grid dimensions and click <strong>Generate World</strong> to begin.</p>
+              <p class="placeholder-sub">The agent will use <em>Propositional Logic</em> and <em>Resolution Refutation</em> to navigate safely.</p>
+            </div>
+          </div>
+          <div id="grid" class="grid" style="display:none;"></div>
+        </div>
+        <!-- Status Bar -->
+        <div id="status-bar" class="status-bar">
+          <span id="status-text">Ready — Configure and generate a world</span>
+        </div>
+      </section>
+
+      <!-- Right Panel: KB Log -->
+      <aside id="kb-panel">
+        <section class="card card-full-height" id="kb-card">
+          <div class="card-header">
+            <span class="card-icon">🧠</span>
+            <h2>Knowledge Base Log</h2>
+          </div>
+          <div class="card-body">
+            <div id="kb-log" class="kb-log">
+              <p class="empty-log">Knowledge base entries will appear here as the agent explores...</p>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
